@@ -99,3 +99,23 @@ Run tests:
 ```bash
 python3 -m unittest discover -s tests -p 'test_*.py'
 ```
+
+## Docker Usage
+
+Build and run directly:
+
+```bash
+docker build -t slm-benchmark-framework .
+docker run --rm -p 8000:8000 -e SLM_DEFAULT_BACKEND=mock slm-benchmark-framework
+```
+
+Or run with compose:
+
+```bash
+docker compose up --build
+```
+
+Notes:
+- API is exposed at `http://localhost:8000`.
+- Logs are written to `./logs/benchmark_logs.jsonl` when using compose.
+- For Ollama running on your host machine, use `SLM_OLLAMA_URL=http://host.docker.internal:11434`.

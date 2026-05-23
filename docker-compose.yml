@@ -1,0 +1,16 @@
+services:
+  slm-benchmark-api:
+    build: .
+    container_name: slm-benchmark-api
+    ports:
+      - "8000:8000"
+    environment:
+      SLM_DEFAULT_MODEL: phi3
+      SLM_DEFAULT_BACKEND: mock
+      SLM_DEFAULT_QUANTIZATION: q4
+      SLM_LOG_PATH: /app/logs/benchmark_logs.jsonl
+      SLM_OLLAMA_URL: http://host.docker.internal:11434
+      SLM_BACKEND_TIMEOUT_SECONDS: "60"
+    volumes:
+      - ./logs:/app/logs
+    restart: unless-stopped
