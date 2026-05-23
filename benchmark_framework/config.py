@@ -7,7 +7,7 @@ from dataclasses import dataclass, field
 
 @dataclass
 class BenchmarkConfig:
-    default_model: str = "phi3"
+    default_model: str = "phi4-mini"
     default_backend: str = "mock"
     default_quantization: str = "q4"
     log_path: str = "benchmark_logs.jsonl"
@@ -26,7 +26,7 @@ class BenchmarkConfig:
             raise ValueError("SLM_MODELS_JSON must be a JSON list") from exc
 
         return cls(
-            default_model=os.getenv("SLM_DEFAULT_MODEL", "phi3"),
+            default_model=os.getenv("SLM_DEFAULT_MODEL", "phi4-mini"),
             default_backend=os.getenv("SLM_DEFAULT_BACKEND", "mock"),
             default_quantization=os.getenv("SLM_DEFAULT_QUANTIZATION", "q4"),
             log_path=os.getenv("SLM_LOG_PATH", "benchmark_logs.jsonl"),

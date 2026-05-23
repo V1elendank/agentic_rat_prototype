@@ -20,7 +20,7 @@ class Scenario:
     expected_keywords: list[str]
 
 
-DEFAULT_MODELS = ["phi4-mini", "qwen3:4b", "gemma3:4b", "llama3.2:3b"]
+DEFAULT_MODELS = ["phi4-mini", "qwen3:4b", "gemma3:4b", "llama4-scout:17b"]
 
 
 DEFAULT_SCENARIOS = [

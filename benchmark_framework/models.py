@@ -64,81 +64,15 @@ def _infer_gemma_size(model_name: str) -> str:
 
 def default_registry() -> ModelRegistry:
     registry = ModelRegistry()
-    registry.register(ModelSpec(name="phi3", parameter_size="3.8b"))
-    registry.register(ModelSpec(name="qwen2.5:3b", parameter_size="3b"))
-    registry.register(ModelSpec(name="gemma", parameter_size="2b"))
-    registry.register(ModelSpec(name="llama3.2:3b", parameter_size="3b"))
     registry.register(ModelSpec(name="phi4-mini", parameter_size="3.8b"))
     registry.register(ModelSpec(name="qwen3:4b", parameter_size="4b"))
     registry.register(ModelSpec(name="gemma3:4b", parameter_size="4b"))
+    registry.register(ModelSpec(name="llama4-scout:17b", parameter_size="17b"))
     return registry
 
 
 def default_catalog() -> dict[str, ModelCatalogEntry]:
     entries = [
-        ModelCatalogEntry(
-            name="phi3",
-            parameter_size="3.8b",
-            family="Phi-3",
-            release_date="2024-04-23",
-            context_window="4K/128K (variant-dependent)",
-            primary_capabilities=[
-                "Strong compact reasoning",
-                "Good coding/math for size",
-                "Efficient edge inference",
-            ],
-            deployment_notes=[
-                "Good baseline for constrained CPUs",
-                "Older than Phi-4 generation",
-            ],
-        ),
-        ModelCatalogEntry(
-            name="qwen2.5:3b",
-            parameter_size="3b",
-            family="Qwen2.5",
-            release_date="2024-09-19",
-            context_window="up to 32K for 3B family entry",
-            primary_capabilities=[
-                "Instruction following",
-                "Multilingual support",
-                "Structured outputs",
-            ],
-            deployment_notes=[
-                "Strong low-footprint generalist",
-                "Useful for JSON-style telemetry summaries",
-            ],
-        ),
-        ModelCatalogEntry(
-            name="gemma",
-            parameter_size="2b",
-            family="Gemma",
-            release_date="2024-02-21",
-            context_window="Gemma-1 generation baseline",
-            primary_capabilities=[
-                "Compact local inference",
-                "Good open-model ecosystem",
-                "Reliable instruction tuning options",
-            ],
-            deployment_notes=[
-                "Alias entry; pin specific backend tag for strict reproducibility",
-            ],
-        ),
-        ModelCatalogEntry(
-            name="llama3.2:3b",
-            parameter_size="3b",
-            family="Llama 3.2",
-            release_date="2024-09-25",
-            context_window="128K",
-            primary_capabilities=[
-                "On-device optimized text model",
-                "Multilingual support",
-                "Instruction and rewrite tasks",
-            ],
-            deployment_notes=[
-                "Still a strong edge baseline in 2026",
-                "Use as stable comparator versus newer families",
-            ],
-        ),
         ModelCatalogEntry(
             name="phi4-mini",
             parameter_size="3.8b",
@@ -185,6 +119,22 @@ def default_catalog() -> dict[str, ModelCatalogEntry]:
             deployment_notes=[
                 "Excellent long-context edge candidate",
                 "Strong fit for noisy multi-event telemetry windows",
+            ],
+        ),
+        ModelCatalogEntry(
+            name="llama4-scout:17b",
+            parameter_size="17b",
+            family="Llama 4",
+            release_date="2025-04-05",
+            context_window="very long context (Scout architecture)",
+            primary_capabilities=[
+                "Native multimodal family architecture",
+                "Improved multi-step reasoning",
+                "Higher capability than prior 3B-class baseline",
+            ],
+            deployment_notes=[
+                "Heavier than compact 4B class; treat as higher-resource candidate",
+                "Useful as a modern upper-capability comparison point",
             ],
         ),
     ]

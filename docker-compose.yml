@@ -5,7 +5,7 @@ services:
     ports:
       - "8000:8000"
     environment:
-      SLM_DEFAULT_MODEL: phi3
+      SLM_DEFAULT_MODEL: phi4-mini
       SLM_DEFAULT_BACKEND: mock
       SLM_DEFAULT_QUANTIZATION: q4
       SLM_LOG_PATH: /app/logs/benchmark_logs.jsonl

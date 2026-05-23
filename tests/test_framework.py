@@ -16,10 +16,10 @@ class BenchmarkRunnerTests(unittest.TestCase):
     def test_supported_models_are_present(self) -> None:
         runner = BenchmarkRunner(BenchmarkConfig(log_path=self._tmp_log_path()))
         names = [spec.name for spec in runner.registry.list_models()]
-        self.assertIn("phi3", names)
-        self.assertIn("qwen2.5:3b", names)
-        self.assertIn("gemma", names)
-        self.assertIn("llama3.2:3b", names)
+        self.assertIn("phi4-mini", names)
+        self.assertIn("qwen3:4b", names)
+        self.assertIn("gemma3:4b", names)
+        self.assertIn("llama4-scout:17b", names)
 
     def test_gemma_family_fallback(self) -> None:
         runner = BenchmarkRunner(BenchmarkConfig(log_path=self._tmp_log_path()))
@@ -30,9 +30,9 @@ class BenchmarkRunnerTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmpdir:
             log_path = str(Path(tmpdir) / "telemetry" / "benchmark.jsonl")
             runner = BenchmarkRunner(BenchmarkConfig(log_path=log_path))
-            result = runner.run(prompt="hello", model_name="phi3", backend_name="mock", quantization="q4")
+            result = runner.run(prompt="hello", model_name="phi4-mini", backend_name="mock", quantization="q4")
 
-            self.assertEqual(result.model_name, "phi3")
+            self.assertEqual(result.model_name, "phi4-mini")
             raw_line = Path(log_path).read_text(encoding="utf-8").splitlines()[-1]
             payload = json.loads(raw_line)
             expected_keys = {
@@ -105,6 +105,7 @@ class ApiTests(unittest.TestCase):
         self.assertIn("phi4-mini", names)
         self.assertIn("qwen3:4b", names)
         self.assertIn("gemma3:4b", names)
+        self.assertIn("llama4-scout:17b", names)
 
     def test_telemetry_insight_endpoint(self) -> None:
         response = self.client.post(
@@ -127,13 +128,13 @@ class ApiTests(unittest.TestCase):
                     },
                 ],
                 "objective": "Summarize suspicious indicators.",
-                "model_name": "phi3",
+                "model_name": "phi4-mini",
                 "backend_name": "mock",
             },
         )
         self.assertEqual(response.status_code, 200)
         data = response.json()
-        self.assertEqual(data["model_name"], "phi3")
+        self.assertEqual(data["model_name"], "phi4-mini")
         self.assertEqual(data["events_used"], 2)
         self.assertIn("insight_text", data)
 
@@ -150,7 +151,7 @@ class ApiTests(unittest.TestCase):
                         "attributes": {"service": "updater"},
                     }
                 ],
-                "models": ["phi3", "gemma"],
+                "models": ["phi4-mini", "gemma3:4b"],
                 "backend_name": "mock",
                 "runs_per_model": 2,
             },
@@ -173,7 +174,7 @@ class ApiTests(unittest.TestCase):
                         "attributes": {},
                     }
                 ],
-                "model_name": "phi3",
+                "model_name": "phi4-mini",
                 "backend_name": "mock",
             },
         )

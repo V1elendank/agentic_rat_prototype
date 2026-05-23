@@ -5,13 +5,10 @@ A modular benchmark scaffold for lightweight small language models (SLMs), with 
 ## Supported Models
 
 Built-in model registry:
-- `phi3`
-- `qwen2.5:3b`
-- `gemma`
-- `llama3.2:3b`
 - `phi4-mini`
 - `qwen3:4b`
 - `gemma3:4b`
+- `llama4-scout:17b`
 
 The registry is extensible and includes Gemma-family fallback matching (for example: `gemma2:9b`, `gemma3:27b`).
 
@@ -31,7 +28,7 @@ Each benchmark run appends a JSON line to `benchmark_logs.jsonl` (or `SLM_LOG_PA
 
 Set configuration using environment variables:
 
-- `SLM_DEFAULT_MODEL` (default: `phi3`)
+- `SLM_DEFAULT_MODEL` (default: `phi4-mini`)
 - `SLM_DEFAULT_BACKEND` (default: `mock`)
 - `SLM_DEFAULT_QUANTIZATION` (default: `q4`)
 - `SLM_LOG_PATH` (default: `benchmark_logs.jsonl`)
@@ -50,12 +47,6 @@ Set configuration using environment variables:
 
 ```bash
 python3 main.py "Summarize edge AI benchmarking goals" --model "qwen3:4b" --backend ollama --quantization q4
-```
-
-Legacy baseline example (optional):
-
-```bash
-python3 main.py "Summarize edge AI benchmarking goals" --model "qwen2.5:3b" --backend ollama --quantization q4
 ```
 
 ## API Usage
@@ -91,7 +82,7 @@ Endpoints:
 ```json
 {
   "prompt": "Classify this request",
-  "model_name": "llama3.2:3b",
+  "model_name": "llama4-scout:17b",
   "backend_name": "ollama",
   "quantization": "q4_k_m"
 }
@@ -128,7 +119,7 @@ Telemetry insight request example:
     }
   ],
   "objective": "Summarize suspicious indicators and propose next steps.",
-  "model_name": "phi3",
+  "model_name": "phi4-mini",
   "backend_name": "ollama"
 }
 ```
@@ -149,7 +140,7 @@ python3 -m unittest discover -s tests -p 'test_*.py'
 Model selection benchmark (telemetry reasoning quality + resource tradeoffs):
 
 ```bash
-python3 model_selection_test.py --backend ollama --runs 3 --models "phi4-mini,qwen3:4b,gemma3:4b,llama3.2:3b" --output-json model_report.json
+python3 model_selection_test.py --backend ollama --runs 3 --models "phi4-mini,qwen3:4b,gemma3:4b,llama4-scout:17b" --output-json model_report.json
 ```
 
 This script runs repeated telemetry scenarios, computes:
@@ -191,7 +182,7 @@ Evidence produced:
 ### 3) What are the operational tradeoffs across SLM choices?
 
 Current answer path in this repo:
-- Use `model_selection_test.py` with modern model set (`phi4-mini`, `qwen3:4b`, `gemma3:4b`, `llama3.2:3b`) and optional legacy baselines.
+- Use `model_selection_test.py` with modern model set (`phi4-mini`, `qwen3:4b`, `gemma3:4b`, `llama4-scout:17b`).
 - Run multiple passes (`--runs`) to reduce one-off variance.
 
 Evidence produced:
