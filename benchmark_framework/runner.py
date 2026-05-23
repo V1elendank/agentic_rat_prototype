@@ -22,6 +22,7 @@ class BenchmarkResult:
     ram_usage_mb: float
     cpu_usage_percent: float
     timestamp: str
+    output_text: str
     output_preview: str
 
 
@@ -100,5 +101,6 @@ class BenchmarkRunner:
             ram_usage_mb=log.ram_usage_mb,
             cpu_usage_percent=log.cpu_usage_percent,
             timestamp=log.timestamp,
+            output_text=inference_output.output,
             output_preview=inference_output.output[:200],
         )

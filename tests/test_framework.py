@@ -97,6 +97,88 @@ class ApiTests(unittest.TestCase):
         self.assertIn("mock", data["supported_backends"])
         self.assertIn("ollama", data["supported_backends"])
 
+    def test_model_catalog_endpoint(self) -> None:
+        response = self.client.get("/models/catalog")
+        self.assertEqual(response.status_code, 200)
+        data = response.json()
+        names = {item["name"] for item in data["models"]}
+        self.assertIn("phi4-mini", names)
+        self.assertIn("qwen3:4b", names)
+        self.assertIn("gemma3:4b", names)
+
+    def test_telemetry_insight_endpoint(self) -> None:
+        response = self.client.post(
+            "/insight/telemetry",
+            json={
+                "events": [
+                    {
+                        "timestamp": "2026-05-23T10:00:00Z",
+                        "category": "process_events",
+                        "source": "procmon",
+                        "message": "powershell.exe spawned cmd.exe",
+                        "attributes": {"parent": "powershell.exe", "child": "cmd.exe"},
+                    },
+                    {
+                        "timestamp": "2026-05-23T10:00:01Z",
+                        "category": "network_metadata",
+                        "source": "netflow",
+                        "message": "outbound connection to 203.0.113.50:443",
+                        "attributes": {"dst_ip": "203.0.113.50", "dst_port": 443},
+                    },
+                ],
+                "objective": "Summarize suspicious indicators.",
+                "model_name": "phi3",
+                "backend_name": "mock",
+            },
+        )
+        self.assertEqual(response.status_code, 200)
+        data = response.json()
+        self.assertEqual(data["model_name"], "phi3")
+        self.assertEqual(data["events_used"], 2)
+        self.assertIn("insight_text", data)
+
+    def test_telemetry_compare_endpoint(self) -> None:
+        response = self.client.post(
+            "/insight/telemetry/compare",
+            json={
+                "events": [
+                    {
+                        "timestamp": "2026-05-23T10:00:00Z",
+                        "category": "system_logs",
+                        "source": "syslog",
+                        "message": "service restart detected",
+                        "attributes": {"service": "updater"},
+                    }
+                ],
+                "models": ["phi3", "gemma"],
+                "backend_name": "mock",
+                "runs_per_model": 2,
+            },
+        )
+        self.assertEqual(response.status_code, 200)
+        data = response.json()
+        self.assertEqual(data["events_used"], 1)
+        self.assertEqual(len(data["results"]), 4)
+
+    def test_telemetry_insight_rejects_invalid_categories(self) -> None:
+        response = self.client.post(
+            "/insight/telemetry",
+            json={
+                "events": [
+                    {
+                        "timestamp": "2026-05-23T10:00:00Z",
+                        "category": "unknown_category",
+                        "source": "sensor",
+                        "message": "ignored",
+                        "attributes": {},
+                    }
+                ],
+                "model_name": "phi3",
+                "backend_name": "mock",
+            },
+        )
+        self.assertEqual(response.status_code, 400)
+
 
 if __name__ == "__main__":
     unittest.main()

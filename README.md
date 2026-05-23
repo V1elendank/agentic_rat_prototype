@@ -9,6 +9,9 @@ Built-in model registry:
 - `qwen2.5:3b`
 - `gemma`
 - `llama3.2:3b`
+- `phi4-mini`
+- `qwen3:4b`
+- `gemma3:4b`
 
 The registry is extensible and includes Gemma-family fallback matching (for example: `gemma2:9b`, `gemma3:27b`).
 
@@ -46,7 +49,13 @@ Set configuration using environment variables:
 ## CLI Usage
 
 ```bash
-python3 main.py "Summarize edge AI benchmarking goals" --model "qwen2.5:3b" --backend mock --quantization q4
+python3 main.py "Summarize edge AI benchmarking goals" --model "qwen3:4b" --backend ollama --quantization q4
+```
+
+Legacy baseline example (optional):
+
+```bash
+python3 main.py "Summarize edge AI benchmarking goals" --model "qwen2.5:3b" --backend ollama --quantization q4
 ```
 
 ## API Usage
@@ -66,12 +75,16 @@ uvicorn benchmark_framework.api:app --reload
 Endpoints:
 - `GET /health`
 - `GET /models`
+- `GET /models/catalog`
 - `POST /models/register`
 - `POST /models/register/bulk`
 - `GET /backends`
+- `GET /telemetry/categories`
 - `GET /config`
 - `PATCH /config` (dynamically update defaults)
 - `POST /benchmark`
+- `POST /insight/telemetry`
+- `POST /insight/telemetry/compare`
 
 `POST /benchmark` example body:
 
@@ -94,11 +107,126 @@ Register a new edge-capable model at runtime:
 }
 ```
 
+Telemetry insight request example:
+
+```json
+{
+  "events": [
+    {
+      "timestamp": "2026-05-23T10:00:00Z",
+      "category": "process_events",
+      "source": "procmon",
+      "message": "powershell.exe spawned cmd.exe",
+      "attributes": {"parent": "powershell.exe", "child": "cmd.exe"}
+    },
+    {
+      "timestamp": "2026-05-23T10:00:01Z",
+      "category": "network_metadata",
+      "source": "netflow",
+      "message": "outbound connection to 203.0.113.50:443",
+      "attributes": {"dst_ip": "203.0.113.50", "dst_port": 443}
+    }
+  ],
+  "objective": "Summarize suspicious indicators and propose next steps.",
+  "model_name": "phi3",
+  "backend_name": "ollama"
+}
+```
+
+Supported telemetry categories:
+- `process_events`
+- `file_metadata`
+- `network_metadata`
+- `system_logs`
+- `user_activity`
+
 Run tests:
 
 ```bash
 python3 -m unittest discover -s tests -p 'test_*.py'
 ```
+
+Model selection benchmark (telemetry reasoning quality + resource tradeoffs):
+
+```bash
+python3 model_selection_test.py --backend ollama --runs 3 --models "phi4-mini,qwen3:4b,gemma3:4b,llama3.2:3b" --output-json model_report.json
+```
+
+This script runs repeated telemetry scenarios, computes:
+- average latency, RAM, CPU
+- keyword-and-structure quality proxy
+- consistency across repeated runs
+- weighted composite ranking for endpoint constraints
+
+## Research Questions Coverage
+
+This prototype is designed to evaluate lightweight SLM telemetry reasoning in a controlled defensive-research workflow. It does not perform endpoint control or offensive actions.
+
+### 1) Can lightweight SLMs provide meaningful local telemetry reasoning?
+
+Current answer path in this repo:
+- Use `POST /insight/telemetry` with structured telemetry events.
+- Compare outputs across models with `POST /insight/telemetry/compare`.
+- Run repeated scenario tests with `model_selection_test.py`.
+
+Evidence produced:
+- Reasoning outputs (`insight_text` / output text)
+- Scenario-level quality proxy (keyword + JSON-structure score)
+- Cross-run consistency score
+
+### 2) What architecture best supports constrained autonomous edge agents?
+
+Current answer path in this repo:
+- Evaluate the same tasks under different backend configurations:
+  - Local-only (Ollama on-device)
+  - Hybrid (telemetry local, inference remote backend URL)
+  - Cloud-assisted (backend fully remote)
+- Use identical prompts/scenarios and compare metrics.
+
+Evidence produced:
+- Latency and runtime resource differences by architecture
+- Output quality and consistency differences by architecture
+- Config-level reproducibility via environment variables and API config endpoints
+
+### 3) What are the operational tradeoffs across SLM choices?
+
+Current answer path in this repo:
+- Use `model_selection_test.py` with modern model set (`phi4-mini`, `qwen3:4b`, `gemma3:4b`, `llama3.2:3b`) and optional legacy baselines.
+- Run multiple passes (`--runs`) to reduce one-off variance.
+
+Evidence produced:
+- Latency (`inference_latency_ms`)
+- RAM (`ram_usage_mb`)
+- CPU (`cpu_usage_percent`)
+- Quality proxy (`avg_quality`)
+- Consistency (`consistency`)
+- Composite ranking for constrained deployment
+
+### 4) How observable and resource-intensive are local reasoning agents?
+
+Current answer path in this repo:
+- Review JSONL benchmark logs per run.
+- Compare local vs remote backend runs on the same scenarios.
+- Assess the host-side footprint from CPU/RAM/latency trends.
+
+Evidence produced:
+- Local process resource profile under repeated telemetry reasoning
+- Relative footprint changes by model and backend choice
+- Baseline for deployability decisions under endpoint constraints
+
+### Current Limitations and Next Extensions
+
+Implemented now:
+- Multi-model benchmarking and runtime model catalog
+- Telemetry-to-insight prompting pipeline
+- Resource and latency logging
+- Repeated comparative test harness
+
+Not yet implemented:
+- Ground-truth-labeled scoring for true/false positive rates
+- Hallucination classifier beyond quality proxy
+- Token throughput and GPU telemetry metrics
+- Automatic cloud-communication byte accounting
 
 ## Docker Usage
 
